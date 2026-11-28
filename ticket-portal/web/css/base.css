@@ -1,0 +1,215 @@
+/* ==========================================================================
+   AIOps Service Portal - tokens, chrome, shared components.
+   Palette, type and rules from the Solace 2025 brand standard (Cowork
+   `solace-branding` skill). Rules applied here:
+   - Deep Blue text on green fills: white on Classic Green fails WCAG AA.
+   - Secondary colours only ever paired with a primary, never for body copy.
+   - Logo only in Classic Green, Deep Blue or White (white wordmark on blue).
+   - Developer content (the event stream) uses dark mode.
+   ========================================================================== */
+
+:root {
+  /* Primaries */
+  --classic-green: #00C895;
+  --bright-green: #ABFF88;
+  --deep-blue: #093B5F;
+  --dark-blue: #03213B;
+  --white: #FFFFFF;
+
+  /* Secondaries */
+  --spring-green: #C7FFCB;
+  --sky-blue: #C2F7FF;
+  --sunrise-yellow: #FFF7C2;
+  --dark-green: #009193;
+  --orange: #FCA829;
+
+  /* Cool grays */
+  --gray-12: #F4F4F4;
+  --gray-13: #EAEAEA;
+  --gray-14: #D6D6D6;
+
+  /* Gradients */
+  --gradient-solace: linear-gradient(135deg, #ABFF88, #00C895);
+  --gradient-deep: linear-gradient(135deg, #009193, #093B5F);
+  --gradient-dark: linear-gradient(135deg, #093B5F, #03213B);
+
+  /* Text on light surfaces (deep-blue family, AA on white and gray-12) */
+  --text: var(--deep-blue);
+  --text-muted: #4E6A82;
+
+  /* Dark register (event stream) */
+  --dark-surface: #062B49;
+  --dark-line: rgba(255, 255, 255, 0.12);
+  --dark-text: #E6F0F7;
+  --dark-muted: #9DB4C7;
+
+  /* Type */
+  --font-body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-head: "New Spirit", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(3, 33, 59, 0.06), 0 4px 16px rgba(3, 33, 59, 0.06);
+  --footer-h: 32px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--gray-12);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+
+h1, h2, h3 { margin: 0; color: var(--deep-blue); }
+h2 { font-size: 1.05rem; font-weight: 600; }
+.serif { font-family: var(--font-head); font-weight: 300; font-size: 1.75rem; letter-spacing: -0.01em; }
+
+/* Overline: Space Mono, all caps, Classic Green (on dark) / Dark Green (on light, for contrast) */
+.overline {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dark-green);
+}
+.app-header .overline,
+.view--dark .overline { color: var(--classic-green); }
+
+/* ---- Layout ------------------------------------------------------------- */
+.app { height: 100%; display: flex; flex-direction: column; padding-bottom: var(--footer-h); }
+/* Fixed-height shell: each pane scrolls on its own, so the header, the queue
+   and the sticky review actions stay in view. */
+.app-main { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+/* ---- Header ------------------------------------------------------------- */
+.app-header { background: var(--gradient-dark); color: var(--white); padding: 0 24px; }
+.app-header__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand__logo { height: 26px; width: auto; display: block; }
+.brand__divider { width: 1px; height: 30px; background: rgba(255, 255, 255, 0.25); }
+.brand__text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand__title { font-family: var(--font-head); font-weight: 300; font-size: 1.45rem; }
+
+.conn { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.75rem; color: rgba(255, 255, 255, 0.85);
+}
+.chip code { font-size: 0.72rem; color: var(--white); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray-14); flex-shrink: 0; }
+.dot--connected { background: var(--classic-green); box-shadow: 0 0 0 3px rgba(0, 200, 149, 0.25); }
+.dot--connecting, .dot--reconnecting { background: var(--orange); }
+.dot--error, .dot--disconnected { background: #E5484D; }
+
+.tabs { display: flex; gap: 4px; }
+.tab {
+  appearance: none; border: 0; cursor: pointer;
+  background: transparent; color: rgba(255, 255, 255, 0.7);
+  padding: 10px 16px 12px; border-radius: var(--radius-md) var(--radius-md) 0 0;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  font: inherit; text-align: left;
+}
+.tab:hover { color: var(--white); background: rgba(255, 255, 255, 0.06); }
+.tab[aria-selected="true"] { background: var(--gray-12); color: var(--deep-blue); }
+.tab[aria-selected="true"][data-view="stream"] { background: var(--dark-blue); color: var(--white); }
+.tab__label { font-weight: 600; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px; }
+.tab__hint { font-size: 0.72rem; opacity: 0.75; }
+.badge {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-pill);
+  background: var(--orange); color: var(--deep-blue);
+  font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.btn {
+  appearance: none; cursor: pointer; font: inherit; font-weight: 600; font-size: 0.88rem;
+  padding: 8px 16px; border-radius: var(--radius-md); border: 1px solid transparent;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn--primary { background: var(--classic-green); color: var(--deep-blue); }
+.btn--primary:hover:not(:disabled) { background: #00B386; }
+.btn--secondary { background: var(--white); color: var(--deep-blue); border-color: var(--deep-blue); }
+.btn--secondary:hover:not(:disabled) { background: var(--gray-12); }
+.btn--ghost { background: transparent; color: var(--text-muted); border-color: var(--gray-14); }
+.btn--ghost:hover:not(:disabled) { color: var(--deep-blue); border-color: var(--deep-blue); }
+.btn--warn { background: var(--white); color: var(--deep-blue); border-color: var(--orange); }
+.btn--warn:hover:not(:disabled) { background: var(--sunrise-yellow); }
+.btn--danger { background: #B42318; color: var(--white); }
+.btn--danger:hover:not(:disabled) { background: #912018; }
+.btn--sm { padding: 6px 10px; font-size: 0.82rem; }
+.btn--dark { background: transparent; color: var(--dark-text); border-color: var(--dark-line); }
+.btn--dark:hover { border-color: var(--classic-green); color: var(--classic-green); }
+
+/* ---- Status pills (secondary fill always paired with Deep Blue text) ---- */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 10px; border-radius: var(--radius-pill);
+  font-size: 0.74rem; font-weight: 600; color: var(--deep-blue);
+  border: 1px solid transparent; white-space: nowrap;
+}
+.pill--investigating { background: var(--sky-blue); border-color: #8FDCE8; }
+.pill--pendingReview { background: var(--sunrise-yellow); border-color: var(--orange); }
+.pill--resolved { background: var(--spring-green); border-color: var(--classic-green); }
+.pill--rejected, .pill--failed { background: var(--white); border-color: var(--orange); }
+.pill--investigating::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dark-green);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+.prio { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: var(--radius-sm); border: 1px solid var(--gray-14); color: var(--deep-blue); }
+.prio--p1 { border-color: var(--orange); background: var(--sunrise-yellow); }
+
+/* ---- Cards & forms ------------------------------------------------------ */
+.card { background: var(--white); border: 1px solid var(--gray-13); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 24px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 600; flex: 1; min-width: 0; }
+.field em { font-weight: 400; color: var(--text-muted); font-style: normal; }
+.field input, .field select, .field textarea, .reviewer-name input, textarea.textarea {
+  font: inherit; font-weight: 400; font-size: 0.92rem; color: var(--deep-blue);
+  border: 1px solid var(--gray-14); border-radius: var(--radius-md); padding: 8px 10px; background: var(--white); width: 100%;
+}
+.field textarea, textarea.textarea { resize: vertical; line-height: 1.5; }
+.field input:focus, .field select:focus, .field textarea:focus, .reviewer-name input:focus, textarea.textarea:focus, .btn:focus-visible, .tab:focus-visible {
+  outline: 2px solid var(--classic-green); outline-offset: 1px;
+}
+.field-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ---- Footer credit bar (solace-footer-credit pattern) -------------------- */
+.solace-footer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center; gap: 12px;
+  height: var(--footer-h); padding: 0 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--dark-blue); color: rgba(255, 255, 255, 0.55); font-size: 12px;
+}
+.solace-footer__logo { height: 14px; width: auto; opacity: 0.85; }
+.solace-footer__note { opacity: 0.8; }
+.solace-footer__credit { margin-left: auto; display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; transition: color 0.15s ease; }
+.solace-footer__credit:hover { color: var(--classic-green); }
+
+@media (max-width: 720px) {
+  .app-header { padding: 0 16px; }
+  .tab__hint, .solace-footer__note { display: none; }
+  .tab { padding: 8px 10px 10px; }
+}

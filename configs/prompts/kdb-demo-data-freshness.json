@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Is the RDB current?",
+    "description": "Is the RDB current?",
+    "category": null,
+    "command": "kdb-demo-data-freshness",
+    "promptText": "How fresh is the intraday data? For the trade and quote tables on the RDB show the row count and the age of the newest row, and say whether the feed handler is publishing.",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

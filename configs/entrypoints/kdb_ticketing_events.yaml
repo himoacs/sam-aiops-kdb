@@ -1,0 +1,123 @@
+kind: entrypoint
+name: kdb_ticketing_events
+description: >-
+  Event-mesh entrypoint for the kdb+ AIOps Ticket Portal. Turns ticket events from the
+  Solace transport broker into kdb+ orchestrator tasks and publishes the orchestrator's answer back
+  to the broker as a DRAFT reply, which a human reviewer approves before the
+  requester can see it.
+spec:
+  type: event_mesh
+  deploy: true
+  values:
+    # The event broker is configured explicitly - it is never inherited from the
+    # Agent Mesh's own transport broker. Per-manifest variable, see manifests/.
+    broker_url: ${EVENT_BROKER_URL}
+    broker_vpn: ${EVENT_BROKER_VPN, kdb-portal}
+    broker_username: ${EVENT_BROKER_USERNAME, aiops-ticketing-sam}
+    broker_password: ${AIOPS_TICKETING_SAM_BROKER_PASSWORD}
+    tls_skip_verify: "false"
+    event_rules:
+      # A requester raised a ticket -> draft a reply.
+      # Topic: aiops/ticketing/ticket/created/v1/{category}/{ticketId}
+      # Subscriptions here back a durable queue, so publishers must send PERSISTENT
+      # and single-level wildcards must be '*' (never '+').
+      - name: ticket_created
+        subscriptions:
+          - topic: "aiops/ticketing/ticket/created/v1/>"
+        messageFormat: json
+        targetAgent: kdb_orchestrator_agent
+        defaultUserIdentity: sam_dev_user
+        forwardContext:
+          ticketId: input.payload:ticketId
+          category: input.payload:category
+        promptTemplate: |
+          A new ticket was raised in the AIOps Ticket Portal. Investigate it and write the reply to post on the ticket.
+
+          IMPORTANT - how this request reaches you:
+          - It arrived as an event, not a chat. Nobody is available to answer questions: do NOT call ask_user_question. If something is ambiguous, make a reasonable assumption and state it in the reply.
+          - Your answer is a DRAFT. A service-desk engineer reviews it before the requester sees it, so write it as the final reply addressed to the requester.
+          - This ticket lives in the AIOps Ticket Portal. The ticket id below is a portal id, not a Jira key. The reviewer decides on any escalation.
+          - Do not try to post or deliver the reply anywhere. Your final message is captured automatically and becomes the draft.
+          - Output ONLY the reply itself. Start directly with the one-line summary - no preamble, no notes to the reviewer, no mention of these instructions or of how the reply will be delivered.
+          - Keep the investigation proportionate: scope to the named process or table only; if nothing is named and estate data is needed, check overall health with the cheapest tier (quick). Do not fan out to every specialist unless the ticket needs it.
+          - Load the acme-kdb-knowledge skill and use it: map the ticket to Acme's owners, severity and escalation path and runbooks. Write the "Acme context" section it describes.
+          - You are read-only: propose exact actions for a human, labeled as not executed.
+
+          Reply format (markdown): a one-line summary, then Findings, Recommended actions, Acme context, and any Assumptions you made.
+
+          Portal ticket {payload.ticketId}
+          Category: {payload.category}
+          Priority: {payload.priority}
+          Affected process / table / host: {payload.broker}
+          Raised by: {payload.requester}
+          Summary: {payload.summary}
+          Description:
+          {payload.description}
+        acknowledgmentPolicy:
+          mode: on_completion
+          timeoutSeconds: 900
+        successOutput:
+          enabled: true
+          topic: "aiops/ticketing/reply/drafted/v1/{{ user_data.forward_context:category }}/{{ user_data.forward_context:ticketId }}"
+          topicType: dynamic
+          responseType: full
+          format: json
+        errorOutput:
+          enabled: true
+          topic: "aiops/ticketing/reply/failed/v1/{{ user_data.forward_context:category }}/{{ user_data.forward_context:ticketId }}"
+          topicType: dynamic
+
+      # The reviewer asked for changes -> redraft. SAM keeps no state between
+      # runs, so the event carries the ticket, the previous draft and the feedback.
+      # Topic: aiops/ticketing/reply/revisionRequested/v1/{category}/{ticketId}
+      - name: reply_revision
+        subscriptions:
+          - topic: "aiops/ticketing/reply/revisionRequested/v1/>"
+        messageFormat: json
+        targetAgent: kdb_orchestrator_agent
+        defaultUserIdentity: sam_dev_user
+        forwardContext:
+          ticketId: input.payload:ticketId
+          category: input.payload:category
+        promptTemplate: |
+          A service-desk reviewer sent back your draft reply for an AIOps Ticket Portal ticket and asked for changes. Produce a revised reply that addresses the feedback.
+
+          IMPORTANT - how this request reaches you:
+          - It arrived as an event, not a chat. Nobody is available to answer questions: do NOT call ask_user_question. State any assumptions in the reply.
+          - Your answer is again a DRAFT for the reviewer, written as the final reply addressed to the requester. Return the complete revised reply, not a diff or a note to the reviewer.
+          - This ticket lives in the AIOps Ticket Portal. The ticket id below is a portal id, not a Jira key.
+          - Do not try to post or deliver the reply anywhere. Your final message is captured automatically and becomes the new draft.
+          - Output ONLY the revised reply. Start directly with the one-line summary - no preamble, no notes to the reviewer, no mention of these instructions.
+          - If the previous draft opens with meta-commentary (e.g. about tools or how to post it), drop it.
+          - Only re-query data if the feedback needs it; scope to the named component.
+          - Keep the "Acme context" section (load the acme-kdb-knowledge skill again if you need it).
+
+          Reply format (markdown): a one-line summary, then Findings, Recommended actions, Acme context, and any Assumptions you made.
+
+          Portal ticket {payload.ticketId} (revision {payload.revision})
+          Category: {payload.category}
+          Priority: {payload.priority}
+          Affected process / table / host: {payload.broker}
+          Raised by: {payload.requester}
+          Summary: {payload.summary}
+          Description:
+          {payload.description}
+
+          Reviewer ({payload.reviewer}) feedback:
+          {payload.feedback}
+
+          Previous draft:
+          {payload.previousDraft}
+        acknowledgmentPolicy:
+          mode: on_completion
+          timeoutSeconds: 900
+        successOutput:
+          enabled: true
+          topic: "aiops/ticketing/reply/drafted/v1/{{ user_data.forward_context:category }}/{{ user_data.forward_context:ticketId }}"
+          topicType: dynamic
+          responseType: full
+          format: json
+        errorOutput:
+          enabled: true
+          topic: "aiops/ticketing/reply/failed/v1/{{ user_data.forward_context:category }}/{{ user_data.forward_context:ticketId }}"
+          topicType: dynamic

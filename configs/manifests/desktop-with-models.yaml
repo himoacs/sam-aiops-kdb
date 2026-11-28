@@ -1,0 +1,23 @@
+kind: manifest
+name: kdb-desktop-with-models
+description: Same as desktop.yaml plus the two LLM models (general, planning), for a fresh Desktop that has none. On a Desktop that already has models with these names it OVERWRITES them. LLM variables come from configs/secrets/.env.
+target:
+  name: kdb-desktop-with-models
+  url: http://127.0.0.1:8800
+  auth: { type: bearer_token, envVar: SAM_PLATFORM_TOKEN }
+variables:
+  LLM_SERVICE_PROVIDER: custom
+resources:
+  models: [general, planning]
+  connectors: [kdb_ops_mcp, prometheus, loki]
+  skills:
+    - kdb-health-check
+    - kdb-tp-backlog-troubleshoot
+    - acme-kdb-knowledge
+    - kdb-metrics-queries
+    - kdb-log-queries
+    - kdb-state-queries
+    - kdb-response-citations
+  agents: [kdb_orchestrator_agent, kdb_metrics_agent, kdb_logs_agent, kdb_state_agent]
+  workflows: []        # none of ours; only matters for `scripts/sam-apply.sh prune`
+  entrypoints: [kdb_ticketing_events]

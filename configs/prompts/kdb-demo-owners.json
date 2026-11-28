@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Who owns what",
+    "description": "Who owns what",
+    "category": null,
+    "command": "kdb-demo-owners",
+    "promptText": "Who owns the feed handler versus the tickerplant and RDB, and who do I escalate a P1 stale-data incident to?",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

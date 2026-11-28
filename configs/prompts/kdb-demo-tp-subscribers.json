@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Tickerplant subscribers",
+    "description": "Tickerplant subscribers",
+    "category": null,
+    "command": "kdb-demo-tp-subscribers",
+    "promptText": "Who is subscribed to the tickerplant (.u.w) and is any subscriber's output queue growing? Show queued bytes per handle and per table.",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

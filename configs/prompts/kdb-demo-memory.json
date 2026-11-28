@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Heap vs -w limit",
+    "description": "Heap vs -w limit",
+    "category": null,
+    "command": "kdb-demo-memory",
+    "promptText": "How much heap is each q process using (.Q.w used, heap and peak) against its -w limit? Highlight anything above 80%.",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

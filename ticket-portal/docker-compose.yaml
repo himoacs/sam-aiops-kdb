@@ -1,0 +1,47 @@
+# AIOps Ticket Portal for the kdb+ demo: static web app + ticket-store.
+# They talk to the Solace transport broker (container `solace-broker`, VPN `kdb-portal`) on kdb-local, so
+# bring up infra/docker-compose.local.yaml first and run scripts/setup-broker.sh. Host ports are bound to
+# 127.0.0.1: reach the portal and the broker WebSocket through an SSH tunnel (see docs/setup-aws.md).
+name: kdb-ticket-portal
+
+x-common: &common
+  networks: [kdb-local]
+  restart: unless-stopped
+
+services:
+  portal:
+    <<: *common
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:${PORTAL_PORT:-47180}:80"
+    environment:
+      # The BROWSER opens this WebSocket: the local broker's published WebSocket port.
+      PORTAL_BROKER_URL: "ws://localhost:${PORTAL_BROKER_WS_PORT:-8018}"
+      BROKER_VPN: "${BROKER_VPN:-kdb-portal}"
+      REQUESTER_PASSWORD: "${REQUESTER_PASSWORD}"
+      REVIEWER_PASSWORD: "${REVIEWER_PASSWORD}"
+      REQUESTER_DISPLAY_NAME: "${REQUESTER_DISPLAY_NAME:-Alex Morgan}"
+      REVIEWER_DISPLAY_NAME: "${REVIEWER_DISPLAY_NAME:-Sam Reviewer}"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./shared:/usr/share/nginx/shared:ro
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+
+  ticket-store:
+    <<: *common
+    build:
+      context: .
+      dockerfile: ticket-store/Dockerfile
+    environment:
+      BROKER_URL: "ws://solace-broker:8008"
+      BROKER_VPN: "${BROKER_VPN:-kdb-portal}"
+      STORE_USERNAME: aiops-ticketing-store
+      STORE_PASSWORD: "${STORE_PASSWORD}"
+      DATA_FILE: /data/tickets.json
+      SAM_API_URL: "http://host.docker.internal:8800"  # SAM Desktop web API on the laptop, for the Quick Fill prompt library
+      QUICKFILL_COMMAND_PREFIX: "kdb-demo-"              # only prompts whose /command starts with this appear as Quick Fill chips
+    volumes:
+      - ./ticket-store/data:/data
+
+networks:
+  kdb-local: {external: true, name: kdb-local}

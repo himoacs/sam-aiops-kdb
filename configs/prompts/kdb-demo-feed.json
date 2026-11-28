@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Feed handler status",
+    "description": "Feed handler status",
+    "category": null,
+    "command": "kdb-demo-feed",
+    "promptText": "Is the feed handler publishing to the tickerplant? Show its effective rate, rows sent and seconds since its last publish.",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

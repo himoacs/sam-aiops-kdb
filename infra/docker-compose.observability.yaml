@@ -1,0 +1,39 @@
+name: kdb-observability
+
+x-common: &common
+  restart: unless-stopped
+  networks: [kdb-net]
+
+services:
+  prometheus:
+    <<: *common
+    image: prom/prometheus:v3.15.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d", "--web.enable-lifecycle"]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - prom-data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+  node-exporter:
+    <<: *common
+    image: prom/node-exporter:v1.9.1
+    command: ["--path.rootfs=/host"]
+    volumes: ["/:/host:ro,rslave"]
+  loki:
+    <<: *common
+    image: grafana/loki:3.7.8
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes: ["./loki/loki.yaml:/etc/loki/loki.yaml:ro", "loki-data:/loki"]
+    ports: ["127.0.0.1:3100:3100"]
+  alloy:
+    <<: *common
+    image: grafana/alloy:v1.20.1
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    volumes: ["./alloy/config.alloy:/etc/alloy/config.alloy:ro", "/var/run/docker.sock:/var/run/docker.sock:ro", "alloy-data:/var/lib/alloy/data"]
+
+networks:
+  kdb-net: {external: true, name: kdb-net}
+volumes:
+  prom-data: {}
+  loki-data: {}
+  alloy-data: {}

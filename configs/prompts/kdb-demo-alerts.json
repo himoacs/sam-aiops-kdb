@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Firing kdb alerts",
+    "description": "Firing kdb alerts",
+    "category": null,
+    "command": "kdb-demo-alerts",
+    "promptText": "Which kdb alerts are firing (for example KdbFeedStale or KdbMemoryHigh), and what does each one mean for the estate?",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

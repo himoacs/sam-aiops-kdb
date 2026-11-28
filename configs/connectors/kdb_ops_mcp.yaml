@@ -1,0 +1,12 @@
+kind: connector
+name: kdb_ops_mcp
+description: "kdb-ops MCP server - read-only operational views of the kdb+ estate: process status, tickerplant subscribers and queue depth, journal size, table freshness, feed status. Each tool is one fixed GET; no q is evaluated."
+spec:
+  type: mcp
+  subtype: remote
+  values:
+    server_url: "http://${MCP_HOST, localhost}:19301/mcp"
+    connection_type: "streamable-http"
+    auth_type: "none"
+    # every tool is read-only by construction; no allow_list needed, but list them so new tools need an explicit decision
+    allow_list: "list_processes,process_status,tp_subscribers,tp_journal,table_freshness,feed_status"

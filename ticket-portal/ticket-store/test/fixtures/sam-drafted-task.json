@@ -1,0 +1,24 @@
+{
+  "contextId": "",
+  "id": "01a11168-7315-7d9c-be0b-5cd81d52f42e",
+  "kind": "task",
+  "metadata": {
+    "agent_name": "agent_01a1108f_4fda_7e63_9b64_251e731007f0",
+    "peer_delegated": true
+  },
+  "status": {
+    "message": {
+      "kind": "message",
+      "messageId": "msg-01a11168-7315-7d9c-be0b-5cd81d52f42e-resp",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "---\n\n**Reply for INC3420156 \u2014 How Solace HA Redundancy Works**\n\n---\n\n### Summary\nSolace HA uses an active/standby broker pair with automatic failover and no guaranteed-message loss.\n\n---\n\n### Findings\n\nSolace HA uses a **redundancy group** of two brokers: one **Active** and one **Standby**. The active node handles all messaging; the standby continuously mirrors its state (spool data, queues, subscriptions) in real time.\n\n**Failover trigger:** If the active broker goes offline (hardware failure, network loss, etc.), the redundancy group detects the failure automatically and promotes the standby to active.\n\n**Failover sequence:**\n1. The backup broker takes over all messaging activity.\n2. When the failed broker comes back online, it **re-synchronizes** its state from the now-active node.\n3. The recovered broker assumes the **Standby** role \u2014 it does *not* automatically reclaim Active.\n\nDuring failover, connected clients experience a brief disconnection and must reconnect. Guaranteed messages already spooled are preserved and delivered by the new active node, ensuring no data loss.\n\n[Source: solace_expert_knowledge_agent \u00b7 fetch-section | path=Features/HA-Redundancy/SW-Broker-Redundancy-and-Fault-Tolerance.md, section=Failover Sequence | timestamp: 2026-10-06T13:30:35Z]\n\n---\n\n### Recommended Actions\nNo action required \u2014 this is an informational question. If you need details on configuring a redundancy group or monitoring HA health, feel free to raise a follow-up ticket.\n\n---\n\n### Assumptions\n- No specific broker data was requested or required; this answer is based solely on Solace product documentation.\n- Word count is within the requested 150-word limit."
+        }
+      ],
+      "role": "agent"
+    },
+    "state": "completed",
+    "timestamp": "2026-10-06T13:31:07.286629+00:00"
+  }
+}

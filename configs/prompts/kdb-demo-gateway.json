@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Gateway query latency",
+    "description": "Gateway query latency",
+    "category": null,
+    "command": "kdb-demo-gateway",
+    "promptText": "How are gateway queries behaving? Show the queries in flight and the last and worst query latency in milliseconds.",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

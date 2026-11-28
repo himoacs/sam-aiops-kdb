@@ -1,0 +1,53 @@
+groups:
+  - name: kdb
+    rules:
+      - alert: KdbProcessDown
+        expr: up{job="kdb"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "kdb {{ $labels.component }} is not answering /metrics"}
+      - alert: KdbMemoryHigh
+        expr: kdb_mem_used_bytes / (kdb_mem_limit_bytes > 0) > 0.8
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "{{ $labels.component }} heap use above 80% of -w"}
+      - alert: KdbMemoryCritical
+        expr: kdb_mem_used_bytes / (kdb_mem_limit_bytes > 0) > 0.95
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "{{ $labels.component }} heap use above 95% of -w"}
+      - alert: KdbFeedStale
+        expr: kdb_feed_last_publish_age_seconds > 30
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Feed handler has not published for {{ $value | humanizeDuration }}"}
+      - alert: KdbFeedRateZero
+        expr: kdb_feed_rate == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Feed handler configured rate is 0 (paused)"}
+      - alert: KdbConnectionsHigh
+        expr: kdb_connections > 100
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "{{ $labels.component }} has {{ $value }} open handles"}
+      - alert: KdbGatewaySlowQueries
+        expr: kdb_gw_last_query_ms > 1000
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Gateway query latency above 1s"}
+      - alert: KdbGatewayQueriesPiling
+        expr: kdb_gw_inflight_queries > 10
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Gateway has {{ $value }} queries in flight"}
+      - alert: HostDiskLow
+        expr: node_filesystem_avail_bytes{mountpoint="/",fstype!="tmpfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="tmpfs"} < 0.15
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Host root filesystem below 15% free (tplog/HDB growth?)"}
+      - alert: HostMemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Host available memory below 10%"}

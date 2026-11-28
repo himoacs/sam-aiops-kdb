@@ -1,0 +1,24 @@
+name: kdb-local
+
+# LAPTOP side. SAM runs as the SAM Desktop app (http://127.0.0.1:8800); this file adds only the Solace broker that
+# carries the ticket portal's events (VPN kdb-portal), on its own ports so it can sit beside other demos' brokers.
+# The monitored kdb+ estate runs on the EC2 host and is reached through scripts/tunnel.sh.
+services:
+  solace-broker:
+    image: solace/solace-pubsub-standard:latest
+    restart: unless-stopped
+    shm_size: 1g
+    ulimits: {nofile: {soft: 1048576, hard: 1048576}}
+    environment:
+      username_admin_globalaccesslevel: admin
+      username_admin_password: ${SOLACE_ADMIN_PASSWORD}
+    volumes: ["solace-data:/var/lib/solace"]
+    ports:
+      - "127.0.0.1:8088:8080"      # SEMP (setup-broker.sh)
+      - "127.0.0.1:8018:8008"      # WebSocket (browser + ticket-store)
+      - "127.0.0.1:55574:55555"    # SMF (SAM Desktop's ticket entrypoint)
+    networks: [kdb-local]
+networks:
+  kdb-local: {name: kdb-local}
+volumes:
+  solace-data: {}

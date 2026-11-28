@@ -1,0 +1,11 @@
+kind: connector
+name: prometheus
+description: "Prometheus MCP server - instant and range PromQL over kdb+ process metrics (kdb_*), host metrics, scrape targets and firing alerts."
+spec:
+  type: mcp
+  subtype: remote
+  values:
+    server_url: "http://${MCP_HOST, localhost}:19302/mcp"
+    connection_type: "streamable-http"
+    auth_type: "none"
+

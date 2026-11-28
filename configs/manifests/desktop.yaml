@@ -1,0 +1,20 @@
+kind: manifest
+name: kdb-desktop
+description: kdb+ AIOps demo on the SAM Desktop app (http://127.0.0.1:8800). Reuses the Desktop's existing models `general` and `planning` and ships none of its own; on a fresh Desktop use desktop-with-models.yaml. MCP servers are reached through scripts/tunnel.sh.
+target:
+  name: kdb-desktop
+  url: http://127.0.0.1:8800
+  auth: { type: bearer_token, envVar: SAM_PLATFORM_TOKEN }
+resources:
+  connectors: [kdb_ops_mcp, prometheus, loki]
+  skills:
+    - kdb-health-check
+    - kdb-tp-backlog-troubleshoot
+    - acme-kdb-knowledge
+    - kdb-metrics-queries
+    - kdb-log-queries
+    - kdb-state-queries
+    - kdb-response-citations
+  agents: [kdb_orchestrator_agent, kdb_metrics_agent, kdb_logs_agent, kdb_state_agent]
+  workflows: []        # none of ours; only matters for `scripts/sam-apply.sh prune`
+  entrypoints: [kdb_ticketing_events]

@@ -1,0 +1,5 @@
+.env
+**/node_modules
+ticket-store/data
+web
+nginx

@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Tplog and disk",
+    "description": "Tplog and disk",
+    "category": null,
+    "command": "kdb-demo-tplog",
+    "promptText": "How big is today's tickerplant journal (tplog), how fast is it growing, and how much disk is left on the host?",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

@@ -1,0 +1,71 @@
+name: kdb-estate
+
+# A small kdb+ tick estate: tickerplant -> RDB -> HDB, a gateway, and a feed handler.
+# q is NOT baked into an image (licensing): the host installs KDB-X once (see docs/setup-aws.md) and
+# ${KX_HOME} is mounted read-only. Every process loads q/common.q: structured logs, GET /metrics (Prometheus)
+# and GET /ops/* (read-only JSON used by kdb-ops-mcp). Nothing evaluates arbitrary q over HTTP.
+x-q: &q
+  restart: unless-stopped
+  stdin_open: true          # q exits on stdin EOF; keep stdin open in detached containers
+  networks: [kdb-net]
+  image: debian:12-slim
+  working_dir: /app/tick
+  user: "${KDB_UID:-1000}:${KDB_GID:-1000}"
+
+x-env: &qenv
+  QHOME: /kx
+  QLIC: /kx
+  QINIT: /app/q/common.q
+  PATH: /kx/bin:/usr/local/bin:/usr/bin:/bin
+
+x-vol: &qvol
+  - ${KX_HOME}:/kx:ro
+  - ./kdb/q:/app/q:ro
+  - ./kdb/tick:/app/tick:ro          # populated by scripts/fetch-tick.sh (KxSystems/kdb-tick)
+  - kdb-data:/data
+
+services:
+  data-init:               # volumes are created root-owned; the q processes run as an unprivileged uid
+    image: debian:12-slim
+    user: "0:0"
+    networks: [kdb-net]
+    command: ["sh","-c","mkdir -p /data/tplog /data/hdb && chown -R ${KDB_UID:-1000}:${KDB_GID:-1000} /data"]
+    volumes: [kdb-data:/data]
+  tp:
+    <<: *q
+    depends_on:
+      data-init: {condition: service_completed_successfully}
+    environment: {<<: *qenv, PROC: tp}
+    volumes: *qvol
+    command: ["q", "tick.q", "sym", "/data/tplog", "-p", "5010", "-t", "1000"]
+  rdb:
+    <<: *q
+    depends_on: [tp]
+    environment: {<<: *qenv, PROC: rdb, TP_HOST: "tp:5010", HDB_HOST: "hdb:5012", RDB_W_MB: "1024"}
+    volumes: *qvol
+    # -w caps the heap so memory pressure is visible and bounded on a shared host
+    command: ["q", "tick/r.q", "tp:5010", "hdb:5012", "-p", "5011", "-w", "1024"]
+  hdb:
+    <<: *q
+    depends_on:
+      data-init: {condition: service_completed_successfully}
+    environment: {<<: *qenv, PROC: hdb}
+    volumes: *qvol
+    command: ["q", "/app/q/hdb.q", "-p", "5012"]
+  gw:
+    <<: *q
+    depends_on: [rdb, hdb]
+    environment: {<<: *qenv, PROC: gw, RDB_HOST: "rdb:5011", HDB_HOST: "hdb:5012"}
+    volumes: *qvol
+    command: ["q", "/app/q/gw.q", "-p", "5013", "-T", "30"]
+  feed:
+    <<: *q
+    depends_on: [tp]
+    environment: {<<: *qenv, PROC: feed, TP_HOST: "tp:5010", FEED_RATE: "20"}
+    volumes: *qvol
+    command: ["q", "/app/q/feed.q", "-p", "5014"]
+
+networks:
+  kdb-net: {external: true, name: kdb-net}
+volumes:
+  kdb-data: {}

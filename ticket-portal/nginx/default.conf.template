@@ -1,0 +1,29 @@
+# Rendered by the nginx image's envsubst step at container start
+# (/etc/nginx/templates/*.template -> /etc/nginx/conf.d/). Only variables
+# present in the container environment are substituted, so nginx's own
+# $uri etc. are left alone.
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Broker connection settings for the browser. The browser connects to the
+    # broker itself (WebSocket), so this is the host-reachable broker URL.
+    location = /config.js {
+        default_type application/javascript;
+        add_header Cache-Control "no-store";
+        return 200 'window.PORTAL_CONFIG = {"brokerUrl":"${PORTAL_BROKER_URL}","vpnName":"${BROKER_VPN}","requesterName":"${REQUESTER_DISPLAY_NAME}","reviewerName":"${REVIEWER_DISPLAY_NAME}","requester":{"userName":"aiops-ticketing-requester","password":"${REQUESTER_PASSWORD}"},"reviewer":{"userName":"aiops-ticketing-reviewer","password":"${REVIEWER_PASSWORD}"}};\n';
+    }
+
+    # Topic taxonomy + reducer, shared with ticket-store (ES modules).
+    location /shared/ {
+        alias /usr/share/nginx/shared/;
+        add_header Cache-Control "no-cache";
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ =404;
+    }
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIOps Service Portal</title>
+<link rel="icon" type="image/svg+xml" href="assets/solace-icon.svg" />
+
+<!-- Solace 2025 typography: Figtree (body), Space Mono (code/overlines/ids).
+     New Spirit (headlines) is a licensed face that is not installed here, so
+     the stack falls back to Source Serif 4 Light - see css/base.css. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/views.css" />
+
+<!-- Broker connection settings, rendered by nginx from ticket-portal/.env -->
+<script src="config.js"></script>
+<script src="vendor/solclient.js"></script>
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <div class="app-header__row">
+      <div class="brand">
+        <img src="assets/solace-logo-white.png" alt="Solace" class="brand__logo" />
+        <span class="brand__divider" aria-hidden="true"></span>
+        <div class="brand__text">
+          <span class="overline">Solace Agent Mesh · kdb+ AIOps</span>
+          <span class="brand__title">Service Portal</span>
+        </div>
+      </div>
+      <div class="conn" id="conn" aria-live="polite"></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Persona">
+      <button class="tab" role="tab" data-view="requester" aria-selected="true">
+        <span class="tab__label">Requester portal</span>
+        <span class="tab__hint">Raise a ticket</span>
+      </button>
+      <button class="tab" role="tab" data-view="reviewer" aria-selected="false">
+        <span class="tab__label">Service desk <span class="badge" id="review-badge" hidden>0</span></span>
+        <span class="tab__hint">Review SAM's drafts</span>
+      </button>
+      <button class="tab" role="tab" data-view="stream" aria-selected="false">
+        <span class="tab__label">Event stream</span>
+        <span class="tab__hint">Watch the mesh</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <section class="view" id="view-requester" data-view="requester">
+      <aside class="pane pane--list">
+        <div class="pane__head">
+          <h2>My tickets</h2>
+          <div class="pane__actions">
+            <button class="btn btn--ghost btn--sm" id="clear-tickets-btn" title="Remove every ticket for a clean start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Clear all</button>
+            <button class="btn btn--primary" id="new-ticket-btn">Raise a ticket</button>
+          </div>
+        </div>
+        <ul class="ticket-list" id="requester-list"></ul>
+      </aside>
+      <div class="pane pane--detail">
+        <form class="card ticket-form" id="ticket-form" hidden novalidate>
+          <span class="overline">New ticket</span>
+          <h2 class="serif">How can we help?</h2>
+          <div class="samples">
+            <span class="samples__label" id="sample-label">Quick fill:</span>
+            <div class="samples__chips" id="sample-chips"></div>
+          </div>
+          <label class="field">
+            <span>Summary</span>
+            <input name="summary" required maxlength="160" placeholder="One line describing the problem or question" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Category</span>
+              <select name="category">
+                <option value="incident">Incident</option>
+                <option value="healthCheck">Health check</option>
+                <option value="question">Question</option>
+                <option value="configChange">Config change</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Priority</span>
+              <select name="priority">
+                <option value="p1">P1 — Critical</option>
+                <option value="p2">P2 — High</option>
+                <option value="p3" selected>P3 — Moderate</option>
+                <option value="p4">P4 — Low</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Topic, group or broker <em>(optional)</em></span>
+              <input name="broker" maxlength="80" placeholder="e.g. payments-consumer" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Description</span>
+            <textarea name="description" rows="6" required maxlength="4000" placeholder="What are you seeing? What have you tried?"></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="button" class="btn btn--ghost" id="cancel-ticket-btn">Cancel</button>
+            <button type="submit" class="btn btn--primary">Submit ticket</button>
+          </div>
+          <p class="form-error" id="form-error" role="alert"></p>
+        </form>
+        <div id="requester-detail"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-reviewer" data-view="reviewer" hidden>
+      <aside class="pane pane--list">
+        <div class="pane__head">
+          <h2>Service desk queue</h2>
+          <label class="reviewer-name">
+            <span>Reviewing as</span>
+            <input id="reviewer-name" maxlength="60" />
+          </label>
+        </div>
+        <div id="reviewer-list"></div>
+      </aside>
+      <div class="pane pane--detail" id="reviewer-detail"></div>
+    </section>
+
+    <section class="view view--dark" id="view-stream" data-view="stream" hidden>
+      <div class="flow" id="flow"></div>
+      <div class="stream">
+        <div class="stream__head">
+          <h2>Live events on <code>aiops/ticketing/&gt;</code></h2>
+          <div class="stream__tools">
+            <span class="stream__count" id="stream-count">0 events</span>
+            <button class="btn btn--dark" id="stream-clear">Clear</button>
+          </div>
+        </div>
+        <ol class="stream__list" id="stream-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- "Clear all" confirmation (requester portal). -->
+  <dialog class="dialog" id="clear-dialog" aria-labelledby="clear-dialog-title">
+    <form method="dialog">
+      <span class="overline">Clean start</span>
+      <h2 class="serif" id="clear-dialog-title">Clear all tickets?</h2>
+      <p id="clear-dialog-text"></p>
+      <p class="dialog__note">Investigations SAM has already started still run to completion, but their drafts are discarded. The event stream starts fresh too.</p>
+      <p class="form-error" id="clear-dialog-error" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn--ghost" value="cancel">Cancel</button>
+        <button type="button" class="btn btn--danger" id="clear-confirm-btn">Clear all tickets</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="solace-footer">
+    <img src="assets/solace-logo-white.png" alt="Solace" class="solace-footer__logo" />
+    <span class="solace-footer__note">Event-driven ticketing on Solace Event Broker + Solace Agent Mesh · monitoring kdb+</span>
+    <a href="https://linkedin.com/in/guptahim/" target="_blank" rel="noopener noreferrer" class="solace-footer__credit">
+      <span>Built by Himanshu Gupta</span>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="14" height="14">
+        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+      </svg>
+    </a>
+  </footer>
+</div>
+</body>
+</html>

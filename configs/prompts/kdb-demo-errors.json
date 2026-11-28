@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "q process warnings",
+    "description": "q process warnings",
+    "category": null,
+    "command": "kdb-demo-errors",
+    "promptText": "Show the WARN and ERROR log lines from the tp, rdb, hdb, gw and feed processes in the last hour, grouped by process, including any handle closes.",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}

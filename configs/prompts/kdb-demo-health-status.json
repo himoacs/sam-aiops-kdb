@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-11-28T00:00:00Z",
+  "prompt": {
+    "name": "Tick estate health",
+    "description": "Tick estate health",
+    "category": null,
+    "command": "kdb-demo-health-status",
+    "promptText": "Give me a health check of the tick estate: are the tickerplant, RDB, HDB, gateway and feed handler all up, is the RDB still subscribed to the tickerplant, and is any alert firing?",
+    "metadata": {
+      "originalCreatedAt": 1795900000000,
+      "originalVersion": 1
+    }
+  }
+}
