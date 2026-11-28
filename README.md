@@ -121,6 +121,7 @@ Laptop: `docker compose -f infra/docker-compose.local.yaml down` and `(cd ticket
 
 ## More
 
+- [docs/walkthrough.md](docs/walkthrough.md): screenshots of the prompts, a ticket, live events and SAM's answer
 - [docs/architecture.md](docs/architecture.md): diagrams, ports, ticket flow
 - [docs/setup.md](docs/setup.md): host and laptop setup in detail
 - [docs/design.md](docs/design.md): why each piece exists
